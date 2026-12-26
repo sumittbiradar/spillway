@@ -1,0 +1,39 @@
+# Build outputs
+target/
+*.class
+*.jar
+*.war
+
+# Downloaded ML models (use scripts/download_model.sh)
+models/*.onnx
+models/*.txt
+models/*.json
+!models/.gitkeep
+
+# Secrets & local configs (NEVER commit)
+*.key
+*.pem
+*.p12
+.env
+.env.*
+infra/wireguard/*.conf
+!infra/wireguard/*.example
+
+# Terraform state & caches
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Logs & temp benchmark dumps
+*.log
+benchmarks/results/tmp/
+.tools/
