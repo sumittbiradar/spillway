@@ -1,0 +1,54 @@
+server:
+  port: ${SERVER_PORT:8081}
+  shutdown: graceful
+  tomcat:
+    # Kept intentionally small: ONNX work is CPU-bound and gated by maxConcurrency + maxQueueDepth.
+    threads:
+      max: ${TOMCAT_MAX_THREADS:32}
+      min-spare: 4
+
+spring:
+  application:
+    name: spillway-worker
+  lifecycle:
+    timeout-per-shutdown-phase: 10s
+  threads:
+    # Toggle to true to benchmark platform vs virtual threads on CPU-bound inference.
+    virtual:
+      enabled: ${SPRING_THREADS_VIRTUAL_ENABLED:false}
+  jackson:
+    default-property-inclusion: non_null
+
+spillway:
+  worker:
+    worker-id: ${SPILLWAY_WORKER_ID:worker-local}
+    tier: ${SPILLWAY_TIER:local}
+    model-name: all-MiniLM-L6-v2-int8
+    model-path: ${SPILLWAY_MODEL_PATH:models/model_quantized.onnx}
+    vocab-path: ${SPILLWAY_VOCAB_PATH:models/vocab.txt}
+    max-sequence-length: 256
+    intra-op-threads: ${SPILLWAY_INTRA_OP_THREADS:2}
+    max-concurrency: ${SPILLWAY_MAX_CONCURRENCY:2}
+    max-queue-depth: ${SPILLWAY_MAX_QUEUE_DEPTH:16}
+    max-queue-wait-ms: ${SPILLWAY_MAX_QUEUE_WAIT_MS:250}
+    max-text-chars: 4096
+    warmup-enabled: ${SPILLWAY_WARMUP_ENABLED:true}
+    shutdown-drain-ms: 5000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    prometheus:
+      enabled: true
+  metrics:
+    tags:
+      service: spillway-worker
+      worker_id: ${spillway.worker.worker-id}
+      tier: ${spillway.worker.tier}
+
+logging:
+  pattern:
+    console: "%d{ISO8601} %-5level [%thread] [req=%X{requestId:-none}] %logger{36} - %msg%n"
